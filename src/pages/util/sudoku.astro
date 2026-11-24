@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Sudoku } from '../../features/sudoku/sudoku';
+const pageTitle = 'Sudoku';
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <Sudoku client:load />
+</BaseLayout>
