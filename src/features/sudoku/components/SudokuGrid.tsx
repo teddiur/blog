@@ -14,7 +14,7 @@ const SudokuGrid: React.FC<SudokuGridProps> = ({ board, onChange }) => {
         row.map((cell, columnNumber) => (
           <SudokuCell
             key={`${rowNumber}-${columnNumber}`}
-            value={cell}
+            value={cell == 0 ? '' : cell}
             row={rowNumber}
             column={columnNumber}
             onChange={onChange}

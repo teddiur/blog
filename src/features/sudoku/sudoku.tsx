@@ -1,5 +1,5 @@
 
-import { isValidBoard, solveBoard } from './logic'
+import { isValidBoard, solveBoard, shuffleInitialBoard, createSudokuPuzzleFromSolved, stringify } from './logic'
 import { useEffect, useState } from 'react';
 import SudokuGrid from './components/SudokuGrid'
 import styles from './sudoku.module.css'
@@ -19,7 +19,7 @@ const aboard = [
 ]
 
 export function Sudoku() {
-    const [board, setBoard] = useState<number[][]>(aboard)
+    const [board, setBoard] = useState<number[][]>(initialBoard)
 
     const onChange = (e, row: number, column: number) => {
         const value = Number(e.target.value)
@@ -32,11 +32,6 @@ export function Sudoku() {
         }
     }
 
-    useEffect(() => {
-        console.log({ a: isValidBoard(board) })
-        // solveBoard(board)
-    }, [board])
-
     return (
         <div className={styles.sudoku}>
             <h1 className={styles.title}>Sudoku</h1>
@@ -45,11 +40,25 @@ export function Sudoku() {
             <button onClick={() => {
                 const solutions = solveBoard(board, [])
                 if (solutions.length > 0) {
+                    console.log(solutions.length)
                     setBoard(solutions[0])
 
                 }
-
             }}>Resolver</button>
+
+            <button onClick={() => {
+                const newBoard = shuffleInitialBoard(JSON.parse(JSON.stringify(initialBoard)), 10)
+                setBoard(newBoard)
+
+            }}>Shuffle</button>
+            <button onClick={() => {
+                const { puzzle, solved } = createSudokuPuzzleFromSolved(JSON.parse(JSON.stringify(board)), 50)
+
+                setBoard(puzzle)
+                const encoded = stringify(puzzle) + stringify(solved)
+                console.log(encoded)
+                console.log(encoded.length)
+            }}>Generate</button>
         </div>
     );
 }

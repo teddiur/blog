@@ -1,4 +1,4 @@
-import type { Board, BoardElement, Grid, SolvedResult } from './types';
+import type { Board, BoardElement, Grid, PuzzleResult } from './types';
 
 const SIZE = 9;
 const limits = [{ start: 0, end: 2 }, { start: 3, end: 5 }, { start: 6, end: 8 }]
@@ -84,26 +84,27 @@ const getNextEmptyCell = (board: Board): number[] | null => {
 }
 
 const getPossibleValues = (board: Board, row: number, column: number): number[] => {
-    const allNumbers = Array.from({ length: 9 }, (_, i) => i + 1)
+    const allNumbers = Array.from({ length: SIZE }, (_, i) => i + 1)
     const seenNumbers = new Set(getColumn(board, column)
         .concat(getRow(board, row))
         .concat(getGrid(board, getGridByCell(row, column))))
-    // console.log({ row, column, seenNumbers })
     return allNumbers.filter(e => !seenNumbers.has(e))
 }
 
-let tries = 0
+
 
 export const solveBoard = (board: Board, solutions: Board[]): Board[] => {
-    if (solutions.length >= 10) {
+    if (solutions.length >= 2) {
         return solutions
     }
 
     const cell = getNextEmptyCell(board)
+
     if (cell === null) {
-        const copied = board.map(row => row.slice())
-        solutions.push(copied)
-        console.log({ tries, solutions })
+        if (isValidBoard(board)) {
+            const copied = JSON.parse(JSON.stringify(board))
+            solutions.push(copied)
+        }
         // return a copy — the caller will keep backtracking and erase this board
         return solutions
 
@@ -122,4 +123,45 @@ export const solveBoard = (board: Board, solutions: Board[]): Board[] => {
     }
 
     return solutions
+}
+
+const getAllCells = (): number[][] => {
+    const rows = Array.from({ length: SIZE }, (_, i) => i)
+    const columns = Array.from({ length: SIZE }, (_, i) => i)
+    return rows.map(row => columns.map(column => [row, column])).flat()
+}
+
+export const shuffleInitialBoard = (board: Board, totalFilled: number): Board => {
+    const cells = shuffle(getAllCells())
+    for (const [row, column] of cells.slice(0, totalFilled)) {
+        const possibleValues = shuffle(getPossibleValues(board, row, column))
+        board[row][column] = possibleValues[0]
+    }
+
+    return board
+}
+
+export const createSudokuPuzzleFromSolved = (board: Board, totalMissing: number): PuzzleResult => {
+    let currentMissing = 0
+    const allCells = shuffle(getAllCells())
+    const solved = JSON.parse(JSON.stringify(board))
+    while (currentMissing < totalMissing) {
+        const [row, column] = allCells.pop()
+        const currentValue = board[row][column]
+        board[row][column] = 0
+        const solutions = solveBoard(JSON.parse(JSON.stringify(board)), [])
+
+        if (solutions.length == 1) {
+            currentMissing++
+        } else {
+            board[row][column] = currentValue
+        }
+
+    }
+
+    return { solved, puzzle: board }
+}
+
+export const stringify = (board: Board): string => {
+    return board.map(row => row.join("")).join("")
 }

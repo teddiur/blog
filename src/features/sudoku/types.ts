@@ -6,7 +6,8 @@ export interface Grid {
     column: { start: number, end: number }
 }
 
-export interface SolvedResult {
-    board: Board
-    solutions: Board[]
+
+export interface PuzzleResult {
+    solved: Board
+    puzzle: Board
 }
