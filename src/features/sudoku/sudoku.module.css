@@ -1,0 +1,83 @@
+.sudoku {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  width: min(90vw, 480px);
+  aspect-ratio: 1;
+  background-color: #1f2937;
+  border: 3px solid #1f2937;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+/* No thin border on the last row/column — the board's outer border covers it */
+.lastCol {
+  border-right: 0;
+}
+
+.lastRow {
+  border-bottom: 0;
+}
+
+.input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 1.1rem;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.input:hover {
+  background-color: #e0e7ff;
+}
+
+.input:focus {
+  background-color: #c7d2fe;
+  box-shadow: inset 0 0 0 2px #4f46e5;
+}
+
+/* Thick 3x3 box separators */
+.thickRight {
+  border-right: 2px solid #1f2937;
+}
+
+.thickBottom {
+  border-bottom: 2px solid #1f2937;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
