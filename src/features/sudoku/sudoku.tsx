@@ -1,35 +1,54 @@
 
-import { isValidBoard, solveBoard, shuffleInitialBoard, createSudokuPuzzleFromSolved, stringify } from './logic'
-import { useEffect, useState } from 'react';
+import { solveBoard, shuffleInitialBoard, createSudokuPuzzleFromSolved, stringify } from './logic'
+import type { Board } from './types'
+import type { ChangeEvent } from 'react'
+import { useState } from 'react';
 import SudokuGrid from './components/SudokuGrid'
 import styles from './sudoku.module.css'
 
-const initialRow = () => new Array(9).fill('')
-const initialBoard = new Array(9).fill(initialRow())
-const aboard = [
-    [1, 2, 3, 4, 5, 6, 7, 8, 9],
-    [7, 8, 9, 1, 2, 3, 4, 5, 6],
-    [4, 5, 6, 7, 8, 9, 1, 2, 3],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0]
-]
+const initialBoard: Board = Array.from({ length: 9 }, () => new Array(9).fill(0))
 
 export function Sudoku() {
-    const [board, setBoard] = useState<number[][]>(initialBoard)
+    const [board, setBoard] = useState<Board>(initialBoard)
 
-    const onChange = (e, row: number, column: number) => {
-        const value = Number(e.target.value)
+    const setCell = (row: number, column: number, value: number) => {
+        setBoard(v => v.map((r, rIndex) => row == rIndex ?
+            r.map((c, cIndex) => cIndex == column ? value : c)
+            : r))
+    }
 
-        if (Number.isInteger(value) && value > 0 && value <= 9
-            || e.target.value == '') {
-            setBoard(v => v.map((r, rIndex) => row == rIndex ?
-                r.map((c, cIndex) => cIndex == column ? value : c)
-                : r))
+    const onChange = (e: ChangeEvent<HTMLInputElement>, row: number, column: number): number | null => {
+        const next = e.target.value
+        const cell = board[row][column]
+        const current = typeof cell === 'number' && cell > 0 ? String(cell) : ''
+
+        if (next === current) {
+            // Nothing was typed (e.g. the caret just moved) — nothing to store.
+            return null
         }
+
+        if (next === '') {
+            // The cell was cleared.
+            setCell(row, column, 0)
+            return null
+        }
+
+        // Discover the newly typed character by removing the previous value
+        // from the new string. Works whether it was appended ("18") or
+        // inserted at the start ("81").
+        let typed = next
+        const index = next.indexOf(current)
+        if (index >= 0) {
+            typed = next.slice(0, index) + next.slice(index + current.length)
+        }
+
+        const value = Number(typed)
+        if (Number.isInteger(value) && value > 0 && value <= 9) {
+            setCell(row, column, value)
+            return value
+        }
+
+        return null
     }
 
     return (
@@ -56,8 +75,7 @@ export function Sudoku() {
 
                 setBoard(puzzle)
                 const encoded = stringify(puzzle) + stringify(solved)
-                console.log(encoded)
-                console.log(encoded.length)
+
             }}>Generate</button>
         </div>
     );

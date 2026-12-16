@@ -146,7 +146,9 @@ export const createSudokuPuzzleFromSolved = (board: Board, totalMissing: number)
     const allCells = shuffle(getAllCells())
     const solved = JSON.parse(JSON.stringify(board))
     while (currentMissing < totalMissing) {
-        const [row, column] = allCells.pop()
+        const cell = allCells.pop()
+        if (!cell) break
+        const [row, column] = cell
         const currentValue = board[row][column]
         board[row][column] = 0
         const solutions = solveBoard(JSON.parse(JSON.stringify(board)), [])
